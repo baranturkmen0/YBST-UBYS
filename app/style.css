@@ -187,3 +187,32 @@ button.secondary:hover { background: #43212a; }
   .academic-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-facts { grid-template-columns: 1fr; gap: .45rem; }
 }
+
+.quick-actions, .service-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .65rem;
+}
+.quick-actions { margin-top: 1rem; }
+.quick-actions a, .service-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 2.8rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--surface);
+  color: #ffc5ce;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.quick-actions a:hover, .service-links a:hover { background: #43212a; border-color: #b55c71; }
+.academic-stack { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.table-scroll { overflow-x: auto; }
+.schedule-table { min-width: 24rem; }
+.schedule-table td:nth-child(2) { white-space: nowrap; }
+.service-section h2 { margin-bottom: .65rem; }
+.announcements .campus-link { margin: 0 0 .75rem; }

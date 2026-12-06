@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import Academic from './academic'
 import Weather from './weather'
+import Schedule from './schedule'
+import { services } from './services'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { configured } from '../../lib/client'
@@ -30,6 +32,8 @@ export default async function Panel({ searchParams }) {
         <nav aria-label="Öğrenci paneli">
           <a href="#genel-bakis">Genel bakış</a>
           <a href="#akademik">Akademik durum</a>
+          <a href="#program">Ders programı</a>
+          <a href="#ogrenci-hizmetleri">Öğrenci hizmetleri</a>
           <a href="#yemek-menusu">Yemek menüsü</a>
           <a href="#hava-durumu">Hava durumu</a>
           <a href="#duyurular">Duyurular</a>
@@ -58,8 +62,24 @@ export default async function Panel({ searchParams }) {
         </section>
         {durum === 'cikis' && <p role="alert">Çıkış yapılamadı. Tekrar dene.</p>}
 
+        <nav className="quick-actions" aria-label="Hızlı işlemler">
+          <a href="#akademik">Notlarım</a>
+          <a href="#program">Haftalık program</a>
+          {profile && !records.error && <a href="/api/transkript">Örnek not dökümünü indir</a>}
+          <a href="#ogrenci-hizmetleri">Belge ve hizmetler</a>
+        </nav>
+
         <div className="dashboard-details">
-          <Academic records={courses} view={gorunum} error={student.error || records.error} hasStudent={Boolean(profile)} />
+          <div className="academic-stack">
+            <Academic records={courses} view={gorunum} error={student.error || records.error} hasStudent={Boolean(profile)} />
+            <Schedule records={courses} error={records.error} />
+            <section id="ogrenci-hizmetleri" className="card service-section">
+              <h2>Öğrenci hizmetleri</h2>
+              <div className="service-links">
+                {services.map(({ title, href }) => <a key={href} href={href}>{title} <span aria-hidden="true">↗</span></a>)}
+              </div>
+            </section>
+          </div>
 
           <div className="campus">
             <Suspense fallback={<section className="card campus-card" id="hava-durumu"><h2>Bandırma, Balıkesir</h2><p>Hava durumu yükleniyor…</p></section>}>
@@ -73,6 +93,7 @@ export default async function Panel({ searchParams }) {
             <section id="duyurular" aria-labelledby="announcements-heading">
               <h2 id="announcements-heading">Duyurular</h2>
               <div className="card announcements">
+                <a className="campus-link" href="https://oidb.bandirma.edu.tr/tr/oidb">Öğrenci İşleri duyuruları ↗</a>
                 <p className="eyebrow">Örnek duyurular</p>
                 <ul>
                   <li><h3>Akademik çalışma atölyesi</h3><p>Sınav hazırlığı için haftalık çalışma planı ve tekrar yöntemleri ele alınacak.</p></li>

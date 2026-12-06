@@ -19,4 +19,4 @@ export async function proxy(request) {
   return response
 }
 
-export const config = { matcher: ['/giris', '/panel/:path*', '/api/notlar'] }
+export const config = { matcher: ['/giris', '/panel/:path*', '/api/notlar', '/api/transkript'] }
