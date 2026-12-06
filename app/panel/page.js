@@ -1,3 +1,6 @@
+import { Suspense } from 'react'
+import Academic from './academic'
+import Weather from './weather'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { configured } from '../../lib/client'
@@ -13,19 +16,22 @@ export default async function Panel({ searchParams }) {
   if (!data?.claims?.sub) redirect('/giris')
 
   const [student, records] = await Promise.all([
-    client.from('portal_students').select('full_name,student_number').maybeSingle(),
-    loadRecords(client),
+    client.from('portal_students').select('full_name,student_number,faculty,department,class_year,academic_term').maybeSingle(),
+    loadRecords(client, { includeCredits: true }),
   ])
-  const { durum } = await searchParams
+  const { durum, gorunum } = await searchParams
   const courses = records.data ?? []
-  const exams = courses.reduce((total, course) => total + course.grades.length, 0)
+  const profile = student.data
+  const initials = profile?.full_name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('tr-TR')
 
   return (
     <main className="dashboard" id="genel-bakis">
       <aside className="sidebar">
         <nav aria-label="Öğrenci paneli">
           <a href="#genel-bakis">Genel bakış</a>
-          <a href="#dersler">Dersler ve notlar</a>
+          <a href="#akademik">Akademik durum</a>
+          <a href="#yemek-menusu">Yemek menüsü</a>
+          <a href="#hava-durumu">Hava durumu</a>
           <a href="#duyurular">Duyurular</a>
         </nav>
         <form action={logout}><button className="secondary">Çıkış yap</button></form>
@@ -33,55 +39,48 @@ export default async function Panel({ searchParams }) {
 
       <div className="dashboard-body">
         <section className="hero" aria-labelledby="welcome">
-          <p className="eyebrow">Öğrenci paneli</p>
-          <h1 id="welcome">{student.data?.full_name ?? 'Hoş geldin'}</h1>
-          {student.data && <p>Öğrenci no <strong>{student.data.student_number}</strong></p>}
-          {student.data && !records.error && (
-            <dl className="stats">
-              <div><dt>Kayıtlı ders</dt><dd>{courses.length}</dd></div>
-              <div><dt>Sınav notu</dt><dd>{exams}</dd></div>
-            </dl>
-          )}
+          <div className="profile-heading">
+            {profile && <div className="profile-photo" aria-label="Profil fotoğrafı eklenmemiş"><span aria-hidden="true">{initials}</span><small>Profil fotoğrafı</small></div>}
+            <div>
+              <p className="eyebrow">Öğrenci paneli</p>
+              <h1 id="welcome">{profile?.full_name ?? 'Hoş geldin'}</h1>
+              {profile && <p>Öğrenci no <strong>{profile.student_number}</strong></p>}
+              {profile && (
+                <dl className="profile-facts">
+                  <div><dt>Fakülte</dt><dd>{profile.faculty ?? 'Belirtilmemiş'}</dd></div>
+                  <div><dt>Bölüm</dt><dd>{profile.department ?? 'Belirtilmemiş'}</dd></div>
+                  <div><dt>Sınıf</dt><dd>{profile.class_year ? profile.class_year + '. sınıf' : 'Belirtilmemiş'}</dd></div>
+                  <div><dt>Dönem</dt><dd>{profile.academic_term ?? 'Belirtilmemiş'}</dd></div>
+                </dl>
+              )}
+            </div>
+          </div>
         </section>
         {durum === 'cikis' && <p role="alert">Çıkış yapılamadı. Tekrar dene.</p>}
 
         <div className="dashboard-details">
-          <section id="dersler" aria-labelledby="courses-heading">
-            <h2 id="courses-heading">Dersler ve notlar</h2>
-            {student.error || records.error ? <p role="alert">Ders bilgileri yüklenemedi.</p>
-              : !student.data ? <p>Bu hesaba henüz öğrenci kaydı bağlanmadı.</p>
-              : !courses.length ? <p>Henüz ders kaydın yok.</p>
-              : <div className="courses">{courses.map(({ course, grades }) => (
-                <article className="card course" key={course.code}>
-                  <span className="course-code">{course.code}</span>
-                  <h3>{course.title}</h3>
-                  {grades.length ? (
-                    <dl className="grades">
-                      {['Vize', 'Final'].map((exam) => {
-                        const grade = grades.find((item) => item.exam === exam)
-                        return (
-                          <div className="grade" key={exam}>
-                            <dt>{exam}</dt>
-                            <dd>{grade ? <>{grade.score}<span> / 100</span></> : 'Bekleniyor'}</dd>
-                          </div>
-                        )
-                      })}
-                    </dl>
-                  ) : <p>Henüz sınav notu yok.</p>}
-                </article>
-              ))}</div>}
-          </section>
+          <Academic records={courses} view={gorunum} error={student.error || records.error} hasStudent={Boolean(profile)} />
 
-          <section id="duyurular" aria-labelledby="announcements-heading">
-            <h2 id="announcements-heading">Duyurular</h2>
-            <div className="card announcements">
-              <p className="eyebrow">Örnek duyurular</p>
-              <ul>
-                <li><h3>Akademik çalışma atölyesi</h3><p>Sınav hazırlığı için haftalık çalışma planı ve tekrar yöntemleri ele alınacak.</p></li>
-                <li><h3>Kampüste proje buluşması</h3><p>Öğrenci ekipleri dönem boyunca geliştirdikleri projeleri paylaşacak.</p></li>
-              </ul>
-            </div>
-          </section>
+          <div className="campus">
+            <Suspense fallback={<section className="card campus-card" id="hava-durumu"><h2>Bandırma, Balıkesir</h2><p>Hava durumu yükleniyor…</p></section>}>
+              <Weather />
+            </Suspense>
+            <section id="yemek-menusu" className="card campus-card" aria-labelledby="menu-title">
+              <h2 id="menu-title">Yemek menüsü</h2>
+              <p>Üniversite yemekhanelerinin aylık menüsü ve yemek ücretleri.</p>
+              <a className="campus-link" href="https://sksdb.bandirma.edu.tr/tr/sksdb/Sayfa/Goster/Yemek-Menusu-2725">Resmî menüyü aç ↗</a>
+            </section>
+            <section id="duyurular" aria-labelledby="announcements-heading">
+              <h2 id="announcements-heading">Duyurular</h2>
+              <div className="card announcements">
+                <p className="eyebrow">Örnek duyurular</p>
+                <ul>
+                  <li><h3>Akademik çalışma atölyesi</h3><p>Sınav hazırlığı için haftalık çalışma planı ve tekrar yöntemleri ele alınacak.</p></li>
+                  <li><h3>Kampüste proje buluşması</h3><p>Öğrenci ekipleri dönem boyunca geliştirdikleri projeleri paylaşacak.</p></li>
+                </ul>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </main>
