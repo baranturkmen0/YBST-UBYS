@@ -78,7 +78,7 @@ export default async function Panel({ searchParams }) {
         <div className="dashboard-details">
           <div className="academic-stack">
             <Academic records={courses} view={gorunum} error={student.error || records.error} hasStudent={Boolean(profile)} />
-            {gorunum === 'mufredat' && <Curriculum />}
+            {gorunum === 'mufredat' && <Curriculum client={client} />}
             {gorunum === 'kart' && <StudentCard client={client} student={profile} status={kart} />}
             <Schedule records={courses} error={records.error} />
             <section id="ogrenci-hizmetleri" className="card service-section">
