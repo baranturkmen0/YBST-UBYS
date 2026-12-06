@@ -216,3 +216,15 @@ button.secondary:hover { background: #43212a; }
 .schedule-table td:nth-child(2) { white-space: nowrap; }
 .service-section h2 { margin-bottom: .65rem; }
 .announcements .campus-link { margin: 0 0 .75rem; }
+
+.curriculum-term { margin-top: .65rem; border-top: 1px solid var(--border); }
+.curriculum-term summary { cursor: pointer; padding: .7rem .25rem; font-weight: 650; }
+.wallet-balance { display: grid; gap: .25rem; background: #43212a; border-radius: .55rem; padding: .8rem; }
+.wallet-balance strong { color: #ffc5ce; font-size: 1.6rem; }
+.wallet-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: .85rem 0; }
+.wallet-actions label { margin: 0; }
+.wallet-actions select { font: inherit; background: #130f14; color: inherit; border: 1px solid #725966; border-radius: .5rem; padding: .55rem; }
+.wallet-heading { margin-top: 1.1rem; }
+.wallet-history { padding: 0; list-style: none; }
+.wallet-history li { display: flex; justify-content: space-between; gap: .75rem; padding: .55rem 0; border-top: 1px solid var(--border); }
+.wallet-history small { display: block; color: var(--muted); }

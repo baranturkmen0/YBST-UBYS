@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import Academic from './academic'
 import Weather from './weather'
+import Curriculum from './curriculum'
+import StudentCard from './student-card'
 import Schedule from './schedule'
 import { services } from './services'
 import { connection } from 'next/server'
@@ -21,7 +23,7 @@ export default async function Panel({ searchParams }) {
     client.from('portal_students').select('full_name,student_number,faculty,department,class_year,academic_term').maybeSingle(),
     loadRecords(client, { includeCredits: true }),
   ])
-  const { durum, gorunum } = await searchParams
+  const { durum, gorunum, kart } = await searchParams
   const courses = records.data ?? []
   const profile = student.data
   const initials = profile?.full_name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('tr-TR')
@@ -32,6 +34,8 @@ export default async function Panel({ searchParams }) {
         <nav aria-label="Öğrenci paneli">
           <a href="#genel-bakis">Genel bakış</a>
           <a href="#akademik">Akademik durum</a>
+          <a href="/panel?gorunum=mufredat#mufredat">Bölüm müfredatı</a>
+          <a href="/panel?gorunum=kart#ogrenci-karti">Öğrenci kartı</a>
           <a href="#program">Ders programı</a>
           <a href="#ogrenci-hizmetleri">Öğrenci hizmetleri</a>
           <a href="#yemek-menusu">Yemek menüsü</a>
@@ -65,6 +69,8 @@ export default async function Panel({ searchParams }) {
         <nav className="quick-actions" aria-label="Hızlı işlemler">
           <a href="#akademik">Notlarım</a>
           <a href="#program">Haftalık program</a>
+          <a href="/panel?gorunum=mufredat#mufredat">Bölüm müfredatı</a>
+          <a href="/panel?gorunum=kart#ogrenci-karti">Öğrenci kartı</a>
           {profile && !records.error && <a href="/api/transkript">Örnek not dökümünü indir</a>}
           <a href="#ogrenci-hizmetleri">Belge ve hizmetler</a>
         </nav>
@@ -72,6 +78,8 @@ export default async function Panel({ searchParams }) {
         <div className="dashboard-details">
           <div className="academic-stack">
             <Academic records={courses} view={gorunum} error={student.error || records.error} hasStudent={Boolean(profile)} />
+            {gorunum === 'mufredat' && <Curriculum />}
+            {gorunum === 'kart' && <StudentCard client={client} student={profile} status={kart} />}
             <Schedule records={courses} error={records.error} />
             <section id="ogrenci-hizmetleri" className="card service-section">
               <h2>Öğrenci hizmetleri</h2>
@@ -88,6 +96,7 @@ export default async function Panel({ searchParams }) {
             <section id="yemek-menusu" className="card campus-card" aria-labelledby="menu-title">
               <h2 id="menu-title">Yemek menüsü</h2>
               <p>Üniversite yemekhanelerinin aylık menüsü ve yemek ücretleri.</p>
+              <a className="campus-link" href="/panel?gorunum=kart#ogrenci-karti">Kartla demo yemek ödemesi</a><br />
               <a className="campus-link" href="https://sksdb.bandirma.edu.tr/tr/sksdb/Sayfa/Goster/Yemek-Menusu-2725">Resmî menüyü aç ↗</a>
             </section>
             <section id="duyurular" aria-labelledby="announcements-heading">

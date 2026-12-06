@@ -1,7 +1,7 @@
 import { configured } from '../../../lib/client'
 import { serverClient } from '../../../lib/supabase'
 import { loadRecords } from '../../../lib/records'
-import { academicResults } from '../../../lib/academic'
+import { academicResults, letterGrade } from '../../../lib/academic'
 
 const headers = { 'Cache-Control': 'private, no-store' }
 
@@ -22,9 +22,9 @@ export async function GET() {
   const { courses, gpa } = academicResults(records)
   const rows = [
     ['Örnek not dökümü'],
-    ['Ders kodu', 'Ders', 'Kredi', 'Vize', 'Final', 'Ders ortalaması', 'Katsayı'],
+    ['Ders kodu', 'Ders', 'Kredi', 'Vize', 'Vize harf', 'Final', 'Final harf', 'Ders ortalaması', 'Ders harf', 'Katsayı'],
     ...courses.map(({ code, title, credits, midterm, final, average, points }) =>
-      [code, title, credits, midterm, final, average, points]),
+      [code, title, credits, midterm, letterGrade(midterm), final, letterGrade(final), average, letterGrade(average), points]),
     ['Demo GANO', gpa?.toFixed(2)],
   ]
   const file = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
